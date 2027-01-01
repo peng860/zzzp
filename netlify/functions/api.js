@@ -9,7 +9,10 @@ app.use(express.json());
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false }
+  ssl: { rejectUnauthorized: false },
+  max: 1,
+  idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 5000
 });
 
 function hashPassword(password) {
@@ -114,5 +117,6 @@ app.post("/chat", async (req, res) => {
   }
 });
 
-app.use("/.netlify/functions/api", app);
-module.exports.handler = serverless(app);
+module.exports.handler = serverless(app, {
+  basePath: "/.netlify/functions/api"
+});
