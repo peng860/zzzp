@@ -117,6 +117,4 @@ app.post("/chat", async (req, res) => {
   }
 });
 
-module.exports.handler = serverless(app, {
-  basePath: "/.netlify/functions/api"
-});
+module.exports.handler = serverless(app);
