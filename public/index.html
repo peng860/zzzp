@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>蜘蛛纸牌 - 登录</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #1a5c2a;
+      position: relative;
+      overflow: hidden;
+    }
+    /* 左上角蜘蛛网 */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 240px;
+      height: 240px;
+      pointer-events: none;
+      opacity: 0.22;
+      background:
+        radial-gradient(circle at 0 0, transparent 38%, rgba(255,255,255,0.35) 39%, transparent 41%),
+        repeating-conic-gradient(from 0deg at 0 0, rgba(255,255,255,0.28) 0deg 1deg, transparent 1deg 16deg);
+      mask-image: radial-gradient(circle at 0 0, black 0%, black 68%, transparent 100%);
+    }
+    .spider-deco {
+      position: fixed;
+      font-size: 30px;
+      opacity: 0.45;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+    }
+    .spider-1 { top: 10px; left: 22px; }
+    .spider-2 { bottom: 18px; right: 24px; }
+    .web-deco {
+      position: fixed;
+      pointer-events: none;
+      opacity: 0.18;
+      font-size: 130px;
+      user-select: none;
+      z-index: 0;
+    }
+    .web-1 { top: 0; right: 0; }
+    .web-2 { bottom: 40px; left: 40px; font-size: 90px; }
+
+    .card {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      width: 320px;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .primary { background: #2d7a3a; color: white; }
+    .primary:hover { background: #3a9a4a; }
+    .secondary { background: #e0e0e0; }
+    .secondary:hover { background: #d0d0d0; }
+    .msg { color: #c00; font-size: 13px; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <span class="spider-deco spider-1">🕷️</span>
+  <span class="spider-deco spider-2">🕷️</span>
+  <span class="web-deco web-1">🕸️</span>
+  <span class="web-deco web-2">🕸️</span>
+
+  <div class="card">
+    <h2 style="text-align:center;margin-top:0;">蜘蛛纸牌</h2>
+    <input id="username" placeholder="用户名">
+    <input id="password" type="password" placeholder="密码">
+    <button class="primary" onclick="register()">注册</button>
+    <button class="primary" onclick="login()">登录</button>
+    <button class="secondary" onclick="guestPlay()">未登录试玩（不计统计）</button>
+    <div class="msg" id="msg"></div>
+  </div>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>蜘蛛纸牌</title>
+  <style>
+    body {
+      margin: 0;
+      background: #1a5c2a;
+      color: white;
+      font-family: sans-serif;
+      overflow: hidden;
+      min-height: 100vh;
+    }
+    /* 顶部蜘蛛网装饰 */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 220px;
+      height: 220px;
+      pointer-events: none;
+      opacity: 0.25;
+      background: radial-gradient(circle at 0 0, transparent 40%, rgba(255,255,255,0.35) 41%, transparent 43%),
+                  repeating-conic-gradient(from 0deg at 0 0, rgba(255,255,255,0.3) 0deg 1deg, transparent 1deg 15deg);
+      mask-image: radial-gradient(circle at 0 0, black 0%, black 70%, transparent 100%);
+    }
+    .spider-deco {
+      position: fixed;
+      font-size: 28px;
+      opacity: 0.45;
+      pointer-events: none;
+      user-select: none;
+    }
+    .spider-1 { top: 6px; left: 180px; }
+    .spider-2 { bottom: 20px; left: 20px; }
+    .web-deco {
+      position: fixed;
+      pointer-events: none;
+      opacity: 0.18;
+      font-size: 120px;
+      user-select: none;
+    }
+    .web-1 { top: 20px; right: 20px; }
+    .web-2 { bottom: 60px; left: 60px; font-size: 90px; }
+
+    #toolbar {
+      display: flex;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #0d3d1a;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+    #toolbar button {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #2d7a3a;
+      color: white;
+      font-size: 15px;
+    }
+    #toolbar button:hover { background: #3a9a4a; }
+    #stats {
+      display: flex;
+      gap: 16px;
+      font-size: 15px;
+      margin-left: 14px;
+    }
+    #timer { margin-left: auto; font-size: 18px; }
+
+    #board {
+      display: flex;
+      gap: 14px;
+      padding: 18px 16px 12px;
+      justify-content: center;
+      align-items: flex-start;
+      position: relative;
+      z-index: 1;
+    }
+    .column {
+      display: flex;
+      flex-direction: column;
+      width: 86px;
+      min-height: 130px;
+    }
+    .card {
+      width: 86px;
+      height: 122px;
+      background: white;
+      color: black;
+      border-radius: 8px;
+      box-sizing: border-box;
+      padding: 6px 8px;
+      text-align: left;
+      font-weight: bold;
+      font-size: 18px;
+      line-height: 1.1;
+      margin-bottom: -86px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.45);
+      user-select: none;
+      cursor: grab;
+      position: relative;
+      border: 1px solid #e0e0e0;
+    }
+    .card:active { cursor: grabbing; }
+    .card.face-down { background: #1a3a6a; color: transparent; cursor: default; }
+    .card .corner {
+      position: absolute;
+      top: 5px;
+      left: 6px;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .card .corner-red { color: #c00; }
+
+    #chat-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #ff9800;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      z-index: 5;
+    }
+    #chat-panel {
+      position: fixed;
+      bottom: 88px;
+      right: 20px;
+      width: 300px;
+      background: white;
+      color: black;
+      border-radius: 12px;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 6;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+    #chat-messages { max-height: 200px; overflow-y: auto; font-size: 13px; }
+    #chat-input { padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+    #chat-send {
+      padding: 8px;
+      background: #2d7a3a;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <span class="spider-deco spider-1">🕷️</span>
+  <span class="spider-deco spider-2">🕷️</span>
+  <span class="web-deco web-1">🕸️</span>
+  <span class="web-deco web-2">🕸️</span>
+
+  <div id="toolbar">
+    <button onclick="newGame()">新游戏</button>
+    <button onclick="undo()">撤销</button>
+    <button onclick="dealRow()">发牌</button>
+    <div id="stats">
+      <span>待发牌：<b id="deals-left">0</b></span>
+      <span>已收牌：<b id="completed-count">0</b></span>
+    </div>
+    <span id="timer">00:00</span>
+  </div>
+  <div id="board"></div>
+
+  <button id="chat-btn" onclick="toggleChat()">?</button>
+  <div id="chat-panel">
+    <strong>游戏助手</strong>
+    <div id="chat-messages"></div>
+    <input id="chat-input" placeholder="问关于规则的问题...">
+    <button id="chat-send" onclick="sendChat()">发送</button>
+  </div>
+
+  <script src="/js/game.js?v=6"></script>
+  <script src="/js/chat.js?v=6"></script>
+</body>
+</html>
