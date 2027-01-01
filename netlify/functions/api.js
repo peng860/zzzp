@@ -7,11 +7,14 @@ const crypto = require("crypto");
 const app = express();
 app.use(express.json());
 
-// 去掉 Netlify 函数路径前缀，兼容 /.netlify/functions/api/xxx
+// 兼容 Netlify 可能传入的两种路径前缀
 app.use((req, res, next) => {
-  const prefix = "/.netlify/functions/api";
-  if (req.url.startsWith(prefix)) {
-    req.url = req.url.slice(prefix.length) || "/";
+  const prefixes = ["/.netlify/functions/api", "/api"];
+  for (const prefix of prefixes) {
+    if (req.url.startsWith(prefix)) {
+      req.url = req.url.slice(prefix.length) || "/";
+      break;
+    }
   }
   next();
 });
