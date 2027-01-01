@@ -7,6 +7,15 @@ const crypto = require("crypto");
 const app = express();
 app.use(express.json());
 
+// 去掉 Netlify 函数路径前缀，兼容 /.netlify/functions/api/xxx
+app.use((req, res, next) => {
+  const prefix = "/.netlify/functions/api";
+  if (req.url.startsWith(prefix)) {
+    req.url = req.url.slice(prefix.length) || "/";
+  }
+  next();
+});
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false },
